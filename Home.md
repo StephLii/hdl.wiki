@@ -12,6 +12,5 @@ Welcome to the project wiki for our customised HDL fork. This project explores h
 - [Vivado Build Guide](Vivado-Build-Guide)
 - [Testing](Testing)
 
-
 For upstream reference, see:  
 🔗 [analogdevicesinc/hdl](https://github.com/analogdevicesinc/hdl)
