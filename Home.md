@@ -9,6 +9,7 @@ Welcome to the project wiki for our customised HDL fork. This project explores h
 
 ## Docs
 - [ADC Evaluation](ADC-Evaluation)
+- [DSP IP Libraries](DSP-IP-Libraries)
 
 For upstream reference, see:  
 🔗 [analogdevicesinc/hdl](https://github.com/analogdevicesinc/hdl)
