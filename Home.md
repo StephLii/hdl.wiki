@@ -8,9 +8,7 @@ Welcome to the project wiki for our customised HDL fork. This project explores h
 - Offload and visualise data on a PC (Python or GNU Radio)
 
 ## Docs
-- [System Architecture](System-Architecture)
-- [Vivado Build Guide](Vivado-Build-Guide)
-- [Testing](Testing)
+- [ADC Evaluation](ADC-Evaluation)
 
 For upstream reference, see:  
 🔗 [analogdevicesinc/hdl](https://github.com/analogdevicesinc/hdl)
