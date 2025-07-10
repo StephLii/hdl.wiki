@@ -2,21 +2,15 @@
 
 Welcome to the project wiki for our customised HDL fork. This project explores high-speed RF signal capture and processing using FPGA + ADC platforms.
 
----
-
 ## 🔧 Project Goals
 - Capture and digitise RF signals (e.g., using AD9230)
 - Process data in FPGA (FIR, FFT, etc.)
 - Offload and visualise data on a PC (Python or GNU Radio)
 
----
-
 ## 📚 Docs
 - [System Architecture](System-Architecture)
 - [Vivado Build Guide](Vivado-Build-Guide)
 - [Testing](Testing)
-
----
 
 For upstream reference, see:  
 🔗 [analogdevicesinc/hdl](https://github.com/analogdevicesinc/hdl)
