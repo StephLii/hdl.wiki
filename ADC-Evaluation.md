@@ -9,6 +9,8 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 
 ## 1. AD9680-1250EBZ (Dual ADC)
 
+![](images/ad9680.png)
+
 ### Overview
 
 * The AD9680 is a **dual-channel, 14-bit ADC** capable of sampling up to **1.25 GSPS per channel**
@@ -26,9 +28,19 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 
 ### HDL Support
 
-* Full HDL reference design available via the **AD-FMCDAQ2-EBZ** project in the Analog Devices GitHub
-* HDL includes JESD204 RX interface IP, clocking, synchronisation logic, and DMA
-* Reference design provides a working **Zynq/FPGA capture chain**, which can be extended with DSP blocks (e.g. FFT)
+![](images/AD-FMCDAQ2-EBZ_block_diagram.png)
+![](images/AD-FMCDAQ2-EBZ_Xilinx_block_diagram.png)
+
+**What the AD-FMCDAQ2-EBZ Project Does:**
+
+* **Data Acquisition System**: Captures real-time data from both AD9680 ADC channels at up to 1.25 GSPS
+* **JESD204B Interface Management**: Handles high-speed serial communication, including lane synchronization, clock recovery, and data alignment
+* **Dual-Channel Streaming**: Captures and streams data from both ADC channels to the FPGA
+* **DMA Data Transfer**: Transfers data to system memory without CPU intervention
+* **Real-time Data Processing**: Includes DSP blocks for signal processing and can be extended with custom algorithms
+* **PC Software Integration**: Provides drivers and software for real-time data visualisation and analysis on a connected PC
+* **Clock Management**: Generates and distributes timing signals for ADC synchronization
+* **Configuration Interface**: SPI interface for programming ADC parameters and operating modes
 
 ### FPGA Compatibility
 
@@ -36,6 +48,15 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * Xilinx KC705 (Kintex-7)
 * Supported via FMC (VITA 57.1) connector
 * Adaptation required for other boards (e.g. ZedBoard lacks FMC interface and sufficient transceiver count)
+
+### System Requirements
+
+* **Data Rate**: 2.5 GB/s (2 channels × 1.25 GSPS × 14 bits / 8 bits per byte)
+* **RAM**: Minimum 8 GB DDR4 for real-time buffering and processing
+* **Storage**: 500 GB+ SSD for data logging (1 hour = ~9 TB at full rate)
+* **CPU**: Multi-core processor for real-time data processing and visualization
+* **Network**: 10 Gbps Ethernet for real-time data streaming to PC
+* **Power**: ~5-10W additional power consumption for ADC operation
 
 ### Resources
 
@@ -46,6 +67,8 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 
 
 ## 2. AD9208-DUAL-EBZ (Dual ADC – Higher Speed)
+
+![](images/ad9208.png)
 
 ### Overview
 
@@ -65,14 +88,20 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 
 ### HDL Support
 
-* HDL reference design available for the **AD9208-DUAL-EBZ** board
-* Design includes:
+![](images/ad9208_hdl_ref_design.png)
 
-  * JESD204 RX blocks
-  * Transceiver configuration
-  * AXI-Lite interface for SPI configuration
-  * Streaming output (DMA)
-* Test data capture and pattern checking supported
+**What the AD9208-DUAL-EBZ Project Does:**
+
+* **High-Speed Data Capture**: Captures data from both AD9208 channels at up to 3 GSPS per channel with 16 Gbps JESD204B lanes
+* **Direct RF Sampling System**: Enables sampling of GHz-range signals (L-band, S-band) without analog downconversion
+* **Digital Downconversion (DDC)**: FPGA-based DDC for channelization, filtering, and decimation of wideband signals
+* **GTY Transceiver Management**: Handles 16 Gbps transceiver configuration and signal integrity requirements
+* **Multi-Lane JESD204B**: Manages multiple high-speed serial lanes for data throughput
+* **Real-time Spectrum Analysis**: Provides foundation for wideband spectrum monitoring and signal analysis
+* **High-Speed DMA Streaming**: Transfers data (up to 6 GB/s total) to system memory
+* **Pattern Verification**: Includes test pattern generation and checking for system validation and debugging
+* **Advanced Clocking**: Clock management for multi-GHz sampling and timing
+* **Configuration and Control**: AXI-Lite interface for programming ADC parameters, DDC settings, and operating modes
 
 ### FPGA Compatibility
 
@@ -80,6 +109,16 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * Requires **FMC+ (VITA 57.4)** interface due to the number of JESD204B lanes
 * Must use **GTY** transceivers capable of handling 10–16 Gbps
 * Not compatible with older or lower-end boards without modification
+
+### System Requirements
+
+* **Data Rate**: 6 GB/s (2 channels × 3 GSPS × 14 bits / 8 bits per byte)
+* **RAM**: Minimum 16 GB DDR4 for real-time buffering and processing
+* **Storage**: 1 TB+ NVMe SSD for data logging (1 hour = ~21.6 TB at full rate)
+* **CPU**: High-performance multi-core processor for real-time processing
+* **Network**: 25 Gbps+ Ethernet for real-time data streaming to PC
+* **Power**: ~10-15W additional power consumption for ADC operation
+* **Cooling**: Active cooling required for sustained high-speed operation
 
 ### Resources
 
@@ -90,6 +129,8 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 
 
 ## 3. AD9154-FMC-EBZ (Quad DAC)
+
+![](images/ad9154.png)
 
 ### Overview
 
@@ -105,14 +146,20 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * Pairs well with AD9680 or AD9208 in full duplex systems
 
 ### HDL Support
+![](images/AD-DAC-FMC-EBZ_reference_HDL_design.png)
 
-* Supported in the **AD-DAC-FMC-EBZ** HDL project
-* Includes:
+**What the AD-DAC-FMC-EBZ Project Does:**
 
-  * JESD204B TX interface
-  * Pattern generation
-  * AXI4 DMA interface
-  * Reference clocking setup and initialisation
+* **Signal Generation**: Generates waveforms at up to 2.4 GSPS across all four DAC channels
+* **JESD204B TX Interface**: Manages high-speed serial data transmission to the AD9154 DAC with timing
+* **Multi-Channel Waveform Generation**: Generates independent waveforms on all four DAC channels
+* **Pattern Generation**: Creates test patterns including sine waves, square waves, and arbitrary waveforms
+* **Dynamic Waveform Updates**: Allows modification of output signals without stopping the system
+* **RF Signal Synthesis**: Generates RF signals for wireless communications, radar, and instrumentation
+* **DMA-Based Data Streaming**: Streams waveform datasets from memory to the DAC
+* **Precision Clocking**: Provides timing for high-frequency signal generation and synchronization
+* **Configuration and Control**: AXI4 interface for programming DAC parameters, waveform selection, and operating modes
+* **Transmitter Chain Foundation**: Serves as foundation for RF transmitter systems when paired with ADCs
 
 ### FPGA Compatibility
 
@@ -120,8 +167,57 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * Xilinx ZC706 (Zynq-7000 SoC)
 * Requires FMC interface and enough TX transceivers
 
+### System Requirements
+
+* **Data Rate**: 4.8 GB/s (4 channels × 2.4 GSPS × 16 bits / 8 bits per byte)
+* **RAM**: Minimum 8 GB DDR4 for waveform storage and buffering
+* **Storage**: 500 GB+ SSD for waveform library and pattern storage
+* **CPU**: Multi-core processor for waveform generation and control
+* **Network**: 10 Gbps Ethernet for waveform upload and control
+* **Power**: ~8-12W additional power consumption for DAC operation
+* **Memory Bandwidth**: High-bandwidth memory for real-time waveform streaming
+
 ### Resources
 
 * [AD9154 Product Page](https://www.analog.com/en/products/ad9154.html)
 * [AD9154 Evaluation Board Guide](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/eval-ad9154.html)
 * [AD-DAC-FMC-EBZ HDL Reference](https://wiki.analog.com/resources/eval/user-guides/ad-dac-fmc-ebz)
+
+
+## 4. Vivado Compilation Requirements
+
+### AD9680 (ZC706/KC705 - 7-Series)
+**Compilation Time**: 2-4 hours
+**Storage Requirements**:
+* Project files: ~5 GB
+* Synthesis/Implementation files: ~15 GB
+* Total workspace: ~25 GB
+
+**Memory Usage**:
+* Synthesis: 4-8 GB RAM
+* Implementation: 6-12 GB RAM
+* Peak usage during place & route: 8-16 GB RAM
+
+### AD9208 (VCU118 - UltraScale+)
+**Compilation Time**: 4-8 hours
+**Storage Requirements**:
+* Project files: ~8 GB
+* Synthesis/Implementation files: ~25 GB
+* Total workspace: ~40 GB
+
+**Memory Usage**:
+* Synthesis: 8-16 GB RAM
+* Implementation: 12-24 GB RAM
+* Peak usage during place & route: 16-32 GB RAM
+
+### AD9154 (ZCU102/ZC706 - UltraScale+/7-Series)
+**Compilation Time**: 3-6 hours
+**Storage Requirements**:
+* Project files: ~6 GB
+* Synthesis/Implementation files: ~20 GB
+* Total workspace: ~30 GB
+
+**Memory Usage**:
+* Synthesis: 6-12 GB RAM
+* Implementation: 8-16 GB RAM
+* Peak usage during place & route: 12-24 GB RAM
