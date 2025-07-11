@@ -8,6 +8,7 @@ Welcome to the project wiki for our customised HDL fork. This project explores h
 - Offload and visualise data on a PC (Python or GNU Radio)
 
 ## Docs
+- [System Architecture](System-Architecture)
 - [ADC Evaluation](ADC-Evaluation)
 - [DSP IP Libraries](DSP-IP-Libraries)
 - [FPGA ARM Communication](FPGA-ARM-Communication)
