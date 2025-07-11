@@ -20,6 +20,8 @@ This page explains how the FPGA fabric (programmable logic, PL) communicates wit
 
 ## Typical Data Flow for Signal Visualisation
 
+![](images/signal_dataflow.drawio.png)
+
 1. **FPGA Fabric (PL):** Captures/processes data (e.g., from ADC).
 2. Data is sent via **AXI4-Stream** to a **DMA** engine.
 3. **DMA** moves data to **DDR memory** accessible by the ARM (PS).
