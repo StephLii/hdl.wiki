@@ -13,6 +13,7 @@ Welcome to the project wiki for our customised HDL fork. This project explores h
 - [DSP IP Libraries](DSP-IP-Libraries)
 - [FPGA ARM Communication](FPGA-ARM-Communication)
 - [Zynq Software Options](Zynq-Software-Options)
+- [Building Project](Building-Project)
 
 For upstream reference, see:  
 🔗 [analogdevicesinc/hdl](https://github.com/analogdevicesinc/hdl)

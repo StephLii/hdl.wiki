@@ -39,22 +39,24 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * **DMA Data Transfer**: Transfers data to system memory without CPU intervention
 * **Real-time Data Processing**: Includes DSP blocks for signal processing and can be extended with custom algorithms
 * **PC Software Integration**: Provides drivers and software for real-time data visualisation and analysis on a connected PC
-* **Clock Management**: Generates and distributes timing signals for ADC synchronization
+* **Clock Management**: Generates and distributes timing signals for ADC synchronisation
 * **Configuration Interface**: SPI interface for programming ADC parameters and operating modes
 
 ### FPGA Compatibility
 
 * Xilinx ZC706 (Zynq-7000 SoC)
+* Xilinx ZCU102 (Zynq UltraScale+)
 * Xilinx KC705 (Kintex-7)
 * Supported via FMC (VITA 57.1) connector
 * Adaptation required for other boards (e.g. ZedBoard lacks FMC interface and sufficient transceiver count)
+* **DAC Compatibility**: The reference design supports both AD9144 and AD9154 DACs interchangeably, with configuration parameters available for both devices in the HDL codebase
 
 ### System Requirements
 
 * **Data Rate**: 2.5 GB/s (2 channels × 1.25 GSPS × 14 bits / 8 bits per byte)
 * **RAM**: Minimum 8 GB DDR4 for real-time buffering and processing
 * **Storage**: 500 GB+ SSD for data logging (1 hour = ~9 TB at full rate)
-* **CPU**: Multi-core processor for real-time data processing and visualization
+* **CPU**: Multi-core processor for real-time data processing and visualisation
 * **Network**: 10 Gbps Ethernet for real-time data streaming to PC
 * **Power**: ~5-10W additional power consumption for ADC operation
 
@@ -93,8 +95,8 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 **What the AD9208-DUAL-EBZ Project Does:**
 
 * **High-Speed Data Capture**: Captures data from both AD9208 channels at up to 3 GSPS per channel with 16 Gbps JESD204B lanes
-* **Direct RF Sampling System**: Enables sampling of GHz-range signals (L-band, S-band) without analog downconversion
-* **Digital Downconversion (DDC)**: FPGA-based DDC for channelization, filtering, and decimation of wideband signals
+* **Direct RF Sampling System**: Enables sampling of GHz-range signals (L-band, S-band) without analogue downconversion
+* **Digital Downconversion (DDC)**: FPGA-based DDC for channelisation, filtering, and decimation of wideband signals
 * **GTY Transceiver Management**: Handles 16 Gbps transceiver configuration and signal integrity requirements
 * **Multi-Lane JESD204B**: Manages multiple high-speed serial lanes for data throughput
 * **Real-time Spectrum Analysis**: Provides foundation for wideband spectrum monitoring and signal analysis
@@ -109,6 +111,11 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * Requires **FMC+ (VITA 57.4)** interface due to the number of JESD204B lanes
 * Must use **GTY** transceivers capable of handling 10–16 Gbps
 * Not compatible with older or lower-end boards without modification
+* **ZCU102/ZCU104 Incompatibility**: These popular Zynq UltraScale+ boards cannot support AD9208-DUAL-EBZ due to fundamental interface mismatches:
+  * **FMC Interface**: ZCU102/ZCU104 only provide FMC HPC (VITA 57.1) connectors, while AD9208-DUAL-EBZ requires FMC+ (VITA 57.4)
+  * **Transceiver Limitations**: ZCU102/ZCU104 GTH transceivers limited to 16.3 Gbps (vs required 28.21 Gbps GTY capability)
+  * **Lane Count**: Only 8 GTH lanes per FMC vs 24 GTY lanes available on VCU118
+  * **Cost-Performance Trade-off**: VCU118's specialised high-speed interface capabilities justify the higher cost for this demanding application
 
 ### System Requirements
 
@@ -144,6 +151,7 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * This is a **DAC**, not an ADC
 * Included for **completeness in transceiver use cases**
 * Pairs well with AD9680 or AD9208 in full duplex systems
+* **Compatibility Note**: Analysis of the HDL codebase reveals that the AD9154 and AD9144 share identical JESD204B interface specifications and pin configurations, making them functionally interchangeable in most reference designs. The primary differentiation lies in maximum sample rate performance (2.4 GSPS vs 2.8 GSPS respectively), with both devices supporting equivalent operating modes and lane configurations as documented in the `dac_fmc_ebz` project configuration files.
 
 ### HDL Support
 ![](images/AD-DAC-FMC-EBZ_reference_HDL_design.png)
@@ -157,7 +165,7 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * **Dynamic Waveform Updates**: Allows modification of output signals without stopping the system
 * **RF Signal Synthesis**: Generates RF signals for wireless communications, radar, and instrumentation
 * **DMA-Based Data Streaming**: Streams waveform datasets from memory to the DAC
-* **Precision Clocking**: Provides timing for high-frequency signal generation and synchronization
+* **Precision Clocking**: Provides timing for high-frequency signal generation and synchronisation
 * **Configuration and Control**: AXI4 interface for programming DAC parameters, waveform selection, and operating modes
 * **Transmitter Chain Foundation**: Serves as foundation for RF transmitter systems when paired with ADCs
 
@@ -182,6 +190,7 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * [AD9154 Product Page](https://www.analog.com/en/products/ad9154.html)
 * [AD9154 Evaluation Board Guide](https://www.analog.com/en/resources/evaluation-hardware-and-software/evaluation-boards-kits/eval-ad9154.html)
 * [AD-DAC-FMC-EBZ HDL Reference](https://wiki.analog.com/resources/eval/user-guides/ad-dac-fmc-ebz)
+* **Technical Note**: For projects originally designed with AD9144 specifications, AD9154 substitution requires minimal configuration changes, primarily adjusting maximum lane rate parameters within the JESD204B interface configuration files.
 
 
 ## 4. Vivado Compilation Requirements
@@ -221,3 +230,39 @@ This document evaluates several high-speed ADC (and related DAC) modules from An
 * Synthesis: 6-12 GB RAM
 * Implementation: 8-16 GB RAM
 * Peak usage during place & route: 12-24 GB RAM
+
+
+## 5. ZedBoard-Compatible ADC/DAC Projects Summary
+
+### ADC Projects Supporting ZedBoard
+
+* **AD9265-FMC** - 16-bit, 125 MSPS ADC
+* **AD9467-FMC** - 16-bit, 200/250 MSPS ADC  
+* **AD7768-EVB** - 24-bit, 256 kSPS precision ADC (8 channels)
+* **AD77681-EVB** - 24-bit, 4 MSPS precision ADC
+* **AD777X-FMCZ** - 24-bit precision ADCs (AD7770/AD7771/AD7779)
+* **AD4134-FMC** - 24-bit, 1.5 MSPS precision ADC
+* **AD408X-FMC-EVB** - 18-bit, 1 MSPS precision ADC (AD4080)
+* **AD488X-FMC-EVB** - 18-bit, 1 MSPS precision ADC (AD4880)
+* **AD7405-FMC** - Isolated sigma-delta modulators
+* **AD469X-EVB** - 16-bit, SAR ADCs (AD4696 family)
+* **ADAQ7980-SDZ** - 16-bit, 1 MSPS data acquisition system
+* **ADAQ8092-FMC** - 14-bit, 105 MSPS dual ADC
+* **ADA4355-FMC** - Programmable gain amplifier with 14-bit ADC
+* **PULSAR-ADC** - Various high-precision SAR ADCs
+* **AD485X-FMC** - 20-bit, precision SAR ADCs
+
+### DAC Projects Supporting ZedBoard
+
+* **AD35XXR-EVB** - 16-bit, voltage output DACs (AD3552R family)
+* **AD5758-SDZ** - 16-bit, current/voltage output DAC
+* **AD5766-SDZ** - 16-bit, 16-channel voltage output DAC
+
+### Notable Absences
+
+The high-speed, high-bandwidth ADCs/DACs evaluated in this document (**AD9680, AD9208, AD9154**) do **NOT** support ZedBoard due to:
+
+1. **Lack of high-speed transceivers** - ZedBoard has limited GTX transceivers
+2. **No FMC HPC connector** - Only FMC LPC available
+3. **JESD204B limitations** - Cannot support high-lane-count, high-speed serial interfaces
+4. **Bandwidth constraints** - Insufficient for multi-GSPS data rates
